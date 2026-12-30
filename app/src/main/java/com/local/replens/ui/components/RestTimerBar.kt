@@ -103,6 +103,7 @@ fun RestTimerBar(
                         color = RepLensColors.Accent,
                     )
                 }
+                Spacer(Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(10.dp))
@@ -118,6 +119,8 @@ fun RestTimerBar(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.Black,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
@@ -138,12 +141,12 @@ fun RestTimerBar(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
-                        .height(42.dp)
+                        .height(40.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(RepLensColors.Surface)
                         .border(1.dp, RepLensColors.Line, RoundedCornerShape(12.dp))
@@ -151,7 +154,7 @@ fun RestTimerBar(
                             haptics?.impactLight()
                             onStartRest(restPreset)
                         }
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = 11.dp),
                 ) {
                     Icon(
                         imageVector = Icons.Default.Timer,
@@ -159,16 +162,20 @@ fun RestTimerBar(
                         tint = RepLensColors.Accent,
                         modifier = Modifier.size(16.dp),
                     )
-                    Spacer(Modifier.width(7.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         text = "Stoper (${restPreset}s)",
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = RepLensColors.Text,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
 
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Spacer(Modifier.width(6.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     for (preset in ActiveWorkoutStore.REST_PRESETS) {
                         val active = preset == restPreset
                         Box(
@@ -186,13 +193,15 @@ fun RestTimerBar(
                                     haptics?.selection()
                                     onSetPreset(preset)
                                 }
-                                .padding(horizontal = 9.dp),
+                                .padding(horizontal = 8.dp),
                         ) {
                             Text(
                                 text = "${preset}s",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = if (active) Color.Black else RepLensColors.TextMuted,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }
@@ -216,7 +225,7 @@ fun RestTimerBar(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             Box(
                 modifier = Modifier
@@ -241,75 +250,98 @@ fun RestTimerBar(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f, fill = false),
+                ) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(38.dp)
-                            .clip(RoundedCornerShape(11.dp))
+                            .size(34.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .background(RepLensColors.Accent.copy(alpha = 0.16f)),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Timer,
                             contentDescription = null,
                             tint = RepLensColors.Accent,
-                            modifier = Modifier.size(19.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
-                    Spacer(Modifier.width(9.dp))
+                    Spacer(Modifier.width(8.dp))
                     Column {
                         Text(
                             text = "PRZERWA",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = RepLensColors.TextMuted,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                         Text(
                             text = Formatters.formatCountdown(remainingMs),
-                            fontSize = 22.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = RepLensColors.Text,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
 
+                Spacer(Modifier.width(8.dp))
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .height(42.dp)
-                            .clip(RoundedCornerShape(11.dp))
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .background(RepLensColors.Surface2)
                             .clickable {
                                 haptics?.selection()
                                 onAdjustRest(-15)
                             }
-                            .padding(horizontal = 11.dp),
+                            .padding(horizontal = 9.dp),
                     ) {
-                        Text("−15s", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = RepLensColors.Text)
+                        Text(
+                            text = "−15s",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = RepLensColors.Text,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .height(42.dp)
-                            .clip(RoundedCornerShape(11.dp))
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .background(RepLensColors.Surface2)
                             .clickable {
                                 haptics?.selection()
                                 onAdjustRest(15)
                             }
-                            .padding(horizontal = 11.dp),
+                            .padding(horizontal = 9.dp),
                     ) {
-                        Text("+15s", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = RepLensColors.Text)
+                        Text(
+                            text = "+15s",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = RepLensColors.Text,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(42.dp)
-                            .clip(RoundedCornerShape(11.dp))
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .background(
                                 if (showPresets) RepLensColors.Accent.copy(alpha = 0.2f) else RepLensColors.Surface2,
                             )
@@ -322,29 +354,36 @@ fun RestTimerBar(
                             imageVector = Icons.Default.Tune,
                             contentDescription = "Preset przerwy",
                             tint = if (showPresets) RepLensColors.Accent else RepLensColors.TextMuted,
-                            modifier = Modifier.size(17.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
-                            .height(42.dp)
-                            .clip(RoundedCornerShape(11.dp))
+                            .height(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
                             .background(RepLensColors.Accent)
                             .clickable {
                                 haptics?.impactLight()
                                 onSkipRest()
                             }
-                            .padding(horizontal = 12.dp),
+                            .padding(horizontal = 10.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
                             contentDescription = null,
                             tint = Color.Black,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(15.dp),
                         )
                         Spacer(Modifier.width(3.dp))
-                        Text("Pomiń", fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.Black)
+                        Text(
+                            text = "Pomiń",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color.Black,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                 }
             }
@@ -364,9 +403,13 @@ fun RestTimerBar(
                         text = "Preset przerwy:",
                         fontSize = 12.sp,
                         color = RepLensColors.TextMuted,
-                        modifier = Modifier.padding(start = 6.dp),
+                        maxLines = 1,
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .padding(start = 6.dp),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Spacer(Modifier.width(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         for (preset in ActiveWorkoutStore.REST_PRESETS) {
                             val active = preset == restPreset
                             Box(
@@ -379,13 +422,15 @@ fun RestTimerBar(
                                         haptics?.selection()
                                         onSetPreset(preset)
                                     }
-                                    .padding(horizontal = 11.dp),
+                                    .padding(horizontal = 10.dp),
                             ) {
                                 Text(
                                     text = "${preset}s",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = if (active) Color.Black else RepLensColors.Text,
+                                    maxLines = 1,
+                                    softWrap = false,
                                 )
                             }
                         }
