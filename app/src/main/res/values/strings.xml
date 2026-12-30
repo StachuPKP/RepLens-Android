@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RepLens</string>
+    <string name="app_tagline">Twój natywny dziennik siłowy i dietetyczny na Androida</string>
+    <string name="loading_app">Ładowanie RepLens…</string>
+
+    <!-- Bottom Navigation -->
+    <string name="tab_training">Trening</string>
+    <string name="tab_diet">Dieta</string>
+    <string name="tab_body">Ciało</string>
+    <string name="tab_stats">Statystyki</string>
+
+    <!-- Auth -->
+    <string name="auth_login">Logowanie</string>
+    <string name="auth_register">Rejestracja</string>
+    <string name="auth_email_label">Adres e-mail</string>
+    <string name="auth_password_label">Hasło</string>
+    <string name="auth_submit_login">Zaloguj się</string>
+    <string name="auth_submit_register">Utwórz konto</string>
+    <string name="auth_missing_config_title">Wymagana konfiguracja local.properties</string>
+    <string name="auth_missing_config_desc">Skopiuj plik local.properties.example do local.properties, wpisz SUPABASE_URL oraz SUPABASE_PUBLISHABLE_KEY z panelu Supabase i przebuduj projekt.</string>
+    <string name="auth_security_footer">Sesja szyfrowana w Android Keystore (EncryptedSharedPreferences).\nDane chronione przez Row Level Security w Supabase.</string>
+
+    <!-- Permissions -->
+    <string name="perm_camera_rationale">RepLens potrzebuje dostępu do aparatu, aby robić zdjęcia posiłków do analizy AI oraz skanować kody kreskowe produktów.</string>
+</resources>

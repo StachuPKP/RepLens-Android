@@ -1,0 +1,10 @@
+# Lokalna konfiguracja Android SDK oraz projektu Supabase (plik wzorcowy).
+# Skopiuj ten plik jako `local.properties` w katalogu głównym repozytorium.
+# NIGDY nie umieszczaj tutaj kluczy `service_role`, `secret` ani `GEMINI_API_KEY`!
+
+# Ścieżka do Android SDK (ustawiana automatycznie przez Android Studio, opcjonalna jeśli masz ANDROID_HOME)
+# sdk.dir=C\:\\Users\\TwojaNazwa\\AppData\\Local\\Android\\Sdk
+
+# Supabase (Project Settings -> API / Connect)
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_PUBLIC_KEY
