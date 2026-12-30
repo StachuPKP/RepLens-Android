@@ -1,17 +1,23 @@
 // =============================================================================
 // RepLens — Supabase Edge Function: ai-nutrition (Deno)
-// Proxies requests to Google Gemini (default: gemini-3.5-flash-lite) using
-// Structured Outputs so that GEMINI_API_KEY remains strictly server-side and
-// never enters the iOS .ipa.
+// Proxies requests to Google Gemini using Structured Outputs so that
+// GEMINI_API_KEY remains strictly server-side and never enters the Android .apk.
 // Actions: analyze_meal | suggest_meals | weekly_report
 // =============================================================================
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
-const GEMINI_MODEL =
-  (Deno.env.get('GEMINI_MODEL') ?? 'gemini-3.5-flash-lite')
-    .trim()
-    .replace(/^models\//i, '') || 'gemini-3.5-flash-lite';
+const EXPLICIT_GEMINI_MODEL = (Deno.env.get('GEMINI_MODEL') ?? '')
+  .trim()
+  .replace(/^models\//i, '');
+
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash',
+];
+
+const GEMINI_MODEL = EXPLICIT_GEMINI_MODEL || DEFAULT_GEMINI_MODELS[0];
 
 const MAX_IMAGE_BYTES = Math.round(1.5 * 1024 * 1024); // ~1.5 MB binary image cap
 const MAX_REQUEST_CHARS = 2_600_000; // guards raw JSON body size
@@ -202,14 +208,17 @@ type RequestPayload = AnalyzeMealPayload | SuggestMealsPayload | WeeklyReportPay
 
 /* ------------------------------ Gemini Caller ----------------------------- */
 
-async function callGemini(params: {
-  apiKey: string;
-  systemInstruction: string;
-  parts: Record<string, unknown>[];
-  responseSchema: Record<string, unknown>;
-  temperature?: number;
-}): Promise<{ ok: true; data: unknown } | { ok: false; status: number; message: string }> {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+async function callGeminiSingleModel(
+  modelId: string,
+  params: {
+    apiKey: string;
+    systemInstruction: string;
+    parts: Record<string, unknown>[];
+    responseSchema: Record<string, unknown>;
+    temperature?: number;
+  },
+): Promise<{ ok: true; data: unknown; model: string } | { ok: false; status: number; message: string }> {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
 
   let response: Response;
   try {
@@ -266,7 +275,7 @@ async function callGemini(params: {
     }
     return {
       ok: false,
-      status: 502,
+      status: response.status === 404 ? 404 : 502,
       message: `Gemini ${response.status}: ${errText.slice(0, 300)}`,
     };
   }
@@ -283,7 +292,7 @@ async function callGemini(params: {
   }
 
   try {
-    return { ok: true, data: JSON.parse(rawText) };
+    return { ok: true, data: JSON.parse(rawText), model: modelId };
   } catch (err) {
     console.error('GEMINI JSON PARSE ERROR:', err, rawText.slice(0, 300));
     return {
@@ -292,6 +301,28 @@ async function callGemini(params: {
       message: 'Otrzymano niepoprawny format odpowiedzi z modelu AI. Spróbuj ponownie.',
     };
   }
+}
+
+async function callGemini(params: {
+  apiKey: string;
+  systemInstruction: string;
+  parts: Record<string, unknown>[];
+  responseSchema: Record<string, unknown>;
+  temperature?: number;
+}): Promise<{ ok: true; data: unknown; model: string } | { ok: false; status: number; message: string }> {
+  const candidates = EXPLICIT_GEMINI_MODEL ? [EXPLICIT_GEMINI_MODEL] : DEFAULT_GEMINI_MODELS;
+  let lastResult: { ok: false; status: number; message: string } = {
+    ok: false,
+    status: 502,
+    message: 'Brak dostępnego modelu Gemini.',
+  };
+  for (const modelId of candidates) {
+    const res = await callGeminiSingleModel(modelId, params);
+    if (res.ok) return res;
+    lastResult = res;
+    if (res.status !== 404) break;
+  }
+  return lastResult;
 }
 
 /* ------------------------------- Entrypoint ------------------------------- */
@@ -313,7 +344,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-  const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
+  const supabaseAnonKey =
+    Deno.env.get('SUPABASE_ANON_KEY') ??
+    Deno.env.get('SB_PUBLISHABLE_KEY') ??
+    req.headers.get('apikey') ??
+    '';
   const geminiApiKey = Deno.env.get('GEMINI_API_KEY')?.trim() ?? '';
 
   if (!supabaseUrl || !supabaseAnonKey) {
@@ -428,10 +463,10 @@ Deno.serve(async (req: Request) => {
 
     await supabase
       .from('ai_usage_logs')
-      .insert({ user_id: user.id, action: 'analyze_meal', model: GEMINI_MODEL })
+      .insert({ user_id: user.id, action: 'analyze_meal', model: result.model })
       .then(() => undefined, () => undefined);
 
-    return jsonResponse({ data: result.data, model: GEMINI_MODEL });
+    return jsonResponse({ data: result.data, model: result.model });
   }
 
   if (body.action === 'suggest_meals') {
@@ -489,10 +524,10 @@ Deno.serve(async (req: Request) => {
 
     await supabase
       .from('ai_usage_logs')
-      .insert({ user_id: user.id, action: 'suggest_meals', model: GEMINI_MODEL })
+      .insert({ user_id: user.id, action: 'suggest_meals', model: result.model })
       .then(() => undefined, () => undefined);
 
-    return jsonResponse({ data: result.data, model: GEMINI_MODEL });
+    return jsonResponse({ data: result.data, model: result.model });
   }
 
   if (body.action === 'weekly_report') {
@@ -530,10 +565,10 @@ Deno.serve(async (req: Request) => {
 
     await supabase
       .from('ai_usage_logs')
-      .insert({ user_id: user.id, action: 'weekly_report', model: GEMINI_MODEL })
+      .insert({ user_id: user.id, action: 'weekly_report', model: result.model })
       .then(() => undefined, () => undefined);
 
-    return jsonResponse({ data: result.data, model: GEMINI_MODEL });
+    return jsonResponse({ data: result.data, model: result.model });
   }
 
   return jsonResponse(
