@@ -11,10 +11,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.local.replens.ui.components.safeNavigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.local.replens.ui.components.safeStatusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -140,8 +141,8 @@ fun BodyProfileSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(RepLensColors.Bg)
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .safeStatusBarsPadding()
+                .safeNavigationBarsPadding()
                 .imePadding(),
         ) {
             Row(
@@ -155,6 +156,7 @@ fun BodyProfileSheet(
                     Text("Parametry profilu", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
                     Text("Wzrost i płeć do kalkulatorów WHtR, US Navy BF% i FFMI", fontSize = 12.sp, color = RepLensColors.TextDim)
                 }
+                Spacer(Modifier.width(12.dp))
                 RepLensIconButton(icon = Icons.Default.Close, contentDescription = "Zamknij", onClick = onClose)
             }
             HorizontalDivider(color = RepLensColors.LineSubtle)
@@ -236,6 +238,7 @@ fun BodyProfileSheet(
                             Text("Tygodniowy cel treningów", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = RepLensColors.Text)
                             Text("Wyświetlany na ekranie Trening oraz w raporcie AI", fontSize = 12.sp, color = RepLensColors.TextDim)
                         }
+                        Spacer(Modifier.width(12.dp))
                         RepLensStepper(
                             value = weeklyGoal,
                             min = 1,
@@ -254,6 +257,8 @@ fun BodyProfileSheet(
                     onClick = ::handleSave,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                Spacer(Modifier.height(24.dp))
             }
         }
     }

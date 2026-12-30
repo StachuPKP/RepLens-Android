@@ -272,14 +272,14 @@ fun TrainingHubScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         RepLensButton(
-                            title = "Słownik ćwiczeń",
+                            title = "Baza ćwiczeń",
                             variant = ButtonVariant.SECONDARY,
                             icon = Icons.AutoMirrored.Filled.MenuBook,
                             onClick = onOpenExercises,
                             modifier = Modifier.weight(1f),
                         )
                         RepLensButton(
-                            title = "Pełna historia",
+                            title = "Historia",
                             variant = ButtonVariant.SECONDARY,
                             icon = Icons.Default.CalendarMonth,
                             onClick = onOpenHistory,

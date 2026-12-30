@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.local.replens.ui.components.safeStatusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -78,12 +78,12 @@ fun RepLensButton(
     val shape = RoundedCornerShape(if (size == ButtonSize.SM) 12.dp else 16.dp)
     val fontSize = when (size) {
         ButtonSize.SM -> 13.sp
-        ButtonSize.MD -> 15.sp
+        ButtonSize.MD -> 14.sp
         ButtonSize.LG -> 16.sp
     }
     val iconSize = when (size) {
         ButtonSize.SM -> 16.dp
-        ButtonSize.MD -> 18.dp
+        ButtonSize.MD -> 17.dp
         ButtonSize.LG -> 20.dp
     }
 
@@ -115,7 +115,13 @@ fun RepLensButton(
         enabled = enabled && !loading,
         shape = shape,
         border = border,
-        contentPadding = PaddingValues(horizontal = if (size == ButtonSize.SM) 12.dp else 16.dp),
+        contentPadding = PaddingValues(
+            horizontal = when (size) {
+                ButtonSize.SM -> 11.dp
+                ButtonSize.MD -> 13.dp
+                ButtonSize.LG -> 16.dp
+            },
+        ),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,
@@ -137,7 +143,7 @@ fun RepLensButton(
                     contentDescription = null,
                     modifier = Modifier.size(iconSize),
                 )
-                Spacer(Modifier.width(7.dp))
+                Spacer(Modifier.width(6.dp))
             }
             Text(
                 text = title,
@@ -226,6 +232,7 @@ fun RepLensBareInput(
         textStyle = TextStyle(
             color = textColor,
             fontSize = fontSize,
+            lineHeight = if (singleLine) TextUnit.Unspecified else (fontSize.value + 5f).sp,
             fontWeight = fontWeight,
             textAlign = textAlign,
         ),
@@ -243,6 +250,7 @@ fun RepLensBareInput(
                         text = placeholder,
                         color = RepLensColors.TextDim,
                         fontSize = fontSize,
+                        lineHeight = if (singleLine) TextUnit.Unspecified else (fontSize.value + 5f).sp,
                         fontWeight = fontWeight,
                         textAlign = textAlign,
                         maxLines = if (singleLine) 1 else 4,
@@ -264,7 +272,7 @@ fun RepLensInput(
     placeholder: String = "",
     hint: String? = null,
     multiline: Boolean = false,
-    fontSize: TextUnit = 16.sp,
+    fontSize: TextUnit = if (multiline) 14.sp else 16.sp,
     fontWeight: FontWeight = FontWeight.Normal,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
@@ -542,7 +550,7 @@ fun ScreenHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
+                .safeStatusBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
             if (onBack != null || right != null) {

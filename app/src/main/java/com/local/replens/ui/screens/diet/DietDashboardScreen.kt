@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +51,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -392,14 +395,26 @@ fun DietDashboardScreen(
                         ) {
                             Row(
                                 horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = RepLensColors.TextSecondary)
+                                Text(
+                                    text = label,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = RepLensColors.TextSecondary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
+                                )
+                                Spacer(Modifier.width(4.dp))
                                 Text(
                                     text = "${eVal.roundToInt()}/${tVal.roundToInt()}g",
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = color,
+                                    maxLines = 1,
+                                    softWrap = false,
                                 )
                             }
                             Box(
@@ -456,13 +471,16 @@ fun DietDashboardScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
                 ) {
                     Column(
                         verticalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier
                             .weight(1f)
-                            .height(92.dp)
+                            .heightIn(min = 104.dp)
+                            .fillMaxHeight()
                             .clip(RoundedCornerShape(22.dp))
                             .background(RepLensColors.Accent.copy(alpha = 0.15f))
                             .border(1.dp, RepLensColors.Accent.copy(alpha = 0.45f), RoundedCornerShape(22.dp))
@@ -487,8 +505,9 @@ fun DietDashboardScreen(
                             )
                         }
                         Column {
-                            Text("Analiza AI", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
-                            Text("Zdjęcie + opis tekstowy", fontSize = 11.sp, color = RepLensColors.AccentBright)
+                            Spacer(Modifier.height(10.dp))
+                            Text("Analiza AI", fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
+                            Text("Zdjęcie + opis tekstowy", fontSize = 11.sp, lineHeight = 14.sp, color = RepLensColors.AccentBright)
                         }
                     }
 
@@ -496,7 +515,8 @@ fun DietDashboardScreen(
                         verticalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier
                             .weight(1f)
-                            .height(92.dp)
+                            .heightIn(min = 104.dp)
+                            .fillMaxHeight()
                             .clip(RoundedCornerShape(22.dp))
                             .background(RepLensColors.Surface)
                             .border(1.dp, RepLensColors.Line, RoundedCornerShape(22.dp))
@@ -521,22 +541,26 @@ fun DietDashboardScreen(
                             )
                         }
                         Column {
-                            Text("Na co masz ochotę?", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
-                            Text("3 przepisy pod Twoje makro", fontSize = 11.sp, color = RepLensColors.TextMuted)
+                            Spacer(Modifier.height(10.dp))
+                            Text("Na co masz ochotę?", fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
+                            Text("3 przepisy pod Twoje makro", fontSize = 11.sp, lineHeight = 14.sp, color = RepLensColors.TextMuted)
                         }
                     }
                 }
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                         modifier = Modifier
                             .weight(1f)
-                            .height(74.dp)
+                            .heightIn(min = 74.dp)
+                            .fillMaxHeight()
                             .clip(RoundedCornerShape(18.dp))
                             .background(RepLensColors.Surface)
                             .border(1.dp, RepLensColors.Line, RoundedCornerShape(18.dp))
@@ -547,7 +571,7 @@ fun DietDashboardScreen(
                     ) {
                         Icon(Icons.Default.QrCodeScanner, contentDescription = null, tint = RepLensColors.Accent, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.height(4.dp))
-                        Text("Skanuj kod", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
+                        Text("Skanuj kod", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text, textAlign = TextAlign.Center)
                     }
 
                     Column(
@@ -555,7 +579,8 @@ fun DietDashboardScreen(
                         verticalArrangement = Arrangement.Center,
                         modifier = Modifier
                             .weight(1f)
-                            .height(74.dp)
+                            .heightIn(min = 74.dp)
+                            .fillMaxHeight()
                             .clip(RoundedCornerShape(18.dp))
                             .background(RepLensColors.Surface)
                             .border(1.dp, RepLensColors.Line, RoundedCornerShape(18.dp))
@@ -566,7 +591,7 @@ fun DietDashboardScreen(
                     ) {
                         Icon(Icons.Default.FavoriteBorder, contentDescription = null, tint = RepLensColors.Accent, modifier = Modifier.size(20.dp))
                         Spacer(Modifier.height(4.dp))
-                        Text("Ulubione / Wczoraj", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
+                        Text("Ulubione", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text, textAlign = TextAlign.Center)
                     }
 
                     Column(
@@ -574,7 +599,8 @@ fun DietDashboardScreen(
                         verticalArrangement = Arrangement.Center,
                         modifier = Modifier
                             .weight(1f)
-                            .height(74.dp)
+                            .heightIn(min = 74.dp)
+                            .fillMaxHeight()
                             .clip(RoundedCornerShape(18.dp))
                             .background(RepLensColors.Surface)
                             .border(1.dp, RepLensColors.Line, RoundedCornerShape(18.dp))
@@ -586,7 +612,7 @@ fun DietDashboardScreen(
                     ) {
                         Icon(Icons.Default.EditNote, contentDescription = null, tint = RepLensColors.Accent, modifier = Modifier.size(21.dp))
                         Spacer(Modifier.height(4.dp))
-                        Text("Ręcznie", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
+                        Text("Ręcznie", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text, textAlign = TextAlign.Center)
                     }
                 }
             }

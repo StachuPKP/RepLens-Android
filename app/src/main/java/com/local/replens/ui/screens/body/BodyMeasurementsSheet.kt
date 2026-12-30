@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.local.replens.ui.components.safeNavigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.local.replens.ui.components.safeStatusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -181,8 +181,8 @@ fun BodyMeasurementsSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(RepLensColors.Bg)
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .safeStatusBarsPadding()
+                .safeNavigationBarsPadding()
                 .imePadding(),
         ) {
             Row(
@@ -200,11 +200,12 @@ fun BodyMeasurementsSheet(
                         color = RepLensColors.Text,
                     )
                     Text(
-                        text = "Waga oraz obwody (wystarczy wypełnić wybrane pola)",
+                        text = "Wpisz wagę lub wybrane obwody ciała",
                         fontSize = 12.sp,
                         color = RepLensColors.TextDim,
                     )
                 }
+                Spacer(Modifier.width(12.dp))
                 RepLensIconButton(icon = Icons.Default.Close, contentDescription = "Zamknij", onClick = onClose)
             }
             HorizontalDivider(color = RepLensColors.LineSubtle)
@@ -391,6 +392,8 @@ fun BodyMeasurementsSheet(
                     onClick = ::handleSave,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
+                Spacer(Modifier.height(24.dp))
             }
         }
     }

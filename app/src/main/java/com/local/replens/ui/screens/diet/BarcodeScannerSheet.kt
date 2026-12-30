@@ -25,10 +25,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.local.replens.ui.components.safeNavigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.local.replens.ui.components.safeStatusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -215,8 +216,8 @@ fun BarcodeScannerSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(RepLensColors.Bg)
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .safeStatusBarsPadding()
+                .safeNavigationBarsPadding()
                 .imePadding(),
         ) {
             Row(
@@ -228,8 +229,9 @@ fun BarcodeScannerSheet(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text("Skaner kodów kreskowych", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
-                    Text("CameraX + ML Kit · baza Open Food Facts (EAN / UPC)", fontSize = 12.sp, color = RepLensColors.TextDim)
+                    Text("Skaner EAN / UPC · baza Open Food Facts", fontSize = 12.sp, color = RepLensColors.TextDim)
                 }
+                Spacer(Modifier.width(12.dp))
                 RepLensIconButton(icon = Icons.Default.Close, contentDescription = "Zamknij", onClick = onClose)
             }
             HorizontalDivider(color = RepLensColors.LineSubtle)
@@ -482,6 +484,7 @@ fun BarcodeScannerSheet(
                                 Spacer(Modifier.height(8.dp))
                                 Row(
                                     horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(11.dp))
@@ -489,6 +492,7 @@ fun BarcodeScannerSheet(
                                         .padding(horizontal = 11.dp, vertical = 8.dp),
                                 ) {
                                     Text("W 100 g:", fontSize = 12.sp, color = RepLensColors.TextMuted)
+                                    Spacer(Modifier.width(8.dp))
                                     Text(
                                         text = "${Formatters.formatNumber(foundProduct.per100g.kcal, 0)} kcal · " +
                                             "B: ${Formatters.formatNumber(foundProduct.per100g.protein, 1)}g · " +
@@ -497,6 +501,7 @@ fun BarcodeScannerSheet(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = RepLensColors.Text,
+                                        textAlign = TextAlign.End,
                                     )
                                 }
                             }
@@ -586,10 +591,13 @@ fun BarcodeScannerSheet(
                                 ) {
                                     Text(
                                         text = "${Formatters.formatNumber(computedKcal, 0)} kcal",
-                                        fontSize = 28.sp,
+                                        fontSize = 26.sp,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = RepLensColors.Accent,
+                                        maxLines = 1,
+                                        modifier = Modifier.weight(1f),
                                     )
+                                    Spacer(Modifier.width(8.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         listOf(
                                             "Białko" to computedProtein,
@@ -740,6 +748,8 @@ fun BarcodeScannerSheet(
                             }
                         }
                     }
+
+                    Spacer(Modifier.height(24.dp))
                 }
             }
         }

@@ -315,7 +315,14 @@ fun BodyMetricsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Szybki wpis dzisiejszej wagi", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = RepLensColors.Text)
+                        Text(
+                            text = "Szybki wpis dzisiejszej wagi",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = RepLensColors.Text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
                         when {
                             quickSavedFlash -> RepLensBadge("Zapisano ✓", tone = BadgeTone.ACCENT)
                             snapshot.weightKg != null -> Text(

@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.local.replens.ui.components.safeNavigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -29,7 +29,15 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.local.replens.data.local.TemplateDraft
+import com.local.replens.data.local.TemplateDraftItem
+import com.local.replens.data.local.TemplateDraftStore
+import kotlinx.coroutines.delay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,14 +82,7 @@ import com.local.replens.ui.theme.RepLensColors
 import com.local.replens.ui.viewmodel.StartExerciseSeed
 import kotlinx.coroutines.launch
 
-private data class DraftTemplateItem(
-    val key: String,
-    val exercise: Exercise,
-    val targetSets: Int = 3,
-    val repsMin: String = "8",
-    val repsMax: String = "12",
-    val restSeconds: Int? = null,
-)
+private typealias DraftTemplateItem = TemplateDraftItem
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -94,8 +95,10 @@ fun TemplateEditorScreen(
 ) {
     val haptics = LocalHaptics.current
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val draftStore = remember { TemplateDraftStore(context) }
 
-    var loading by remember(templateId) { mutableStateOf(!templateId.isNullOrBlank()) }
+    var loading by remember(templateId) { mutableStateOf(true) }
     var name by remember { mutableStateOf("") }
     var notes by remember { mutableStateOf("") }
     var items by remember { mutableStateOf<List<DraftTemplateItem>>(emptyList()) }
@@ -105,15 +108,54 @@ fun TemplateEditorScreen(
     var confirmDeleteOpen by remember { mutableStateOf(false) }
     var pendingLaunch by remember { mutableStateOf<(() -> Unit)?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var baseline by remember { mutableStateOf(TemplateDraft()) }
+    var restoredDraft by remember { mutableStateOf(false) }
+    var confirmDiscardOpen by remember { mutableStateOf(false) }
 
-    LaunchedEffect(templateId) {
-        if (templateId.isNullOrBlank()) return@LaunchedEffect
+    val isNewTemplate = templateId.isNullOrBlank()
+    val current = TemplateDraft(name = name, notes = notes, items = items)
+    val dirty = !loading && current != baseline
+
+    fun applyDraft(draft: TemplateDraft) {
+        name = draft.name
+        notes = draft.notes
+        items = draft.items
+    }
+
+    suspend fun persistDraft(snapshot: TemplateDraft, reference: TemplateDraft) {
+        val uid = userId ?: return
+        if (snapshot != reference && !(isNewTemplate && snapshot.isEmpty)) {
+            draftStore.save(uid, templateId, snapshot)
+        } else {
+            draftStore.clear(uid, templateId)
+        }
+    }
+
+    // Auto-save the unsaved draft to disk (debounced) so app switching / process death never loses work.
+    LaunchedEffect(current, baseline, loading) {
+        if (loading) return@LaunchedEffect
+        delay(350)
+        persistDraft(current, baseline)
+    }
+
+    // Flush immediately when the app goes to background.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (!loading) {
+            val snapshot = current
+            val reference = baseline
+            scope.launch { persistDraft(snapshot, reference) }
+        }
+    }
+
+    LaunchedEffect(templateId, userId) {
+        var remote = TemplateDraft()
         try {
-            val tpl = RepLensRepository.getTemplateById(templateId)
+            val tpl = if (templateId.isNullOrBlank()) null else RepLensRepository.getTemplateById(templateId)
             if (tpl != null) {
-                name = tpl.name
-                notes = tpl.notes.orEmpty()
-                items = tpl.templateExercises
+                remote = TemplateDraft(
+                    name = tpl.name,
+                    notes = tpl.notes.orEmpty(),
+                    items = tpl.templateExercises
                     .sortedBy { it.position }
                     .mapNotNull { row ->
                         val ex = row.exercise ?: return@mapNotNull null
@@ -125,13 +167,33 @@ fun TemplateEditorScreen(
                             repsMax = row.targetRepsMax?.toString() ?: "12",
                             restSeconds = row.restSeconds,
                         )
-                    }
+                    },
+                )
             }
         } catch (e: Exception) {
             errorMessage = SupabaseModule.describeError(e)
-        } finally {
-            loading = false
         }
+        baseline = remote
+        val saved = userId?.let { draftStore.load(it, templateId) }
+        if (saved != null && saved != remote && !(isNewTemplate && saved.isEmpty)) {
+            applyDraft(saved)
+            restoredDraft = true
+        } else {
+            applyDraft(remote)
+        }
+        loading = false
+    }
+
+    fun requestBack() {
+        if (dirty && !saving) {
+            confirmDiscardOpen = true
+        } else {
+            onBack()
+        }
+    }
+
+    BackHandler(enabled = !loading && dirty && !saving) {
+        confirmDiscardOpen = true
     }
 
     if (loading) {
@@ -196,6 +258,9 @@ fun TemplateEditorScreen(
                     },
                 )
                 haptics?.success()
+                baseline = current
+                restoredDraft = false
+                draftStore.clear(userId, templateId)
 
                 if (andStart) {
                     val launchAction = {
@@ -234,13 +299,13 @@ fun TemplateEditorScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RepLensColors.Bg)
-            .navigationBarsPadding()
+            .safeNavigationBarsPadding()
             .imePadding(),
     ) {
         ScreenHeader(
             title = if (!templateId.isNullOrBlank()) "Edytuj szablon" else "Nowy szablon",
             subtitle = "Ustaw kolejność ćwiczeń, serie i zakres powtórzeń",
-            onBack = onBack,
+            onBack = ::requestBack,
         )
 
         Column(
@@ -250,6 +315,35 @@ fun TemplateEditorScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         ) {
+            if (restoredDraft) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(RepLensColors.Accent.copy(alpha = 0.12f))
+                        .border(1.dp, RepLensColors.Accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                        .padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                ) {
+                    Text(
+                        text = "Przywrócono niezapisane zmiany",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = RepLensColors.AccentBright,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TextButton(
+                        onClick = {
+                            haptics?.selection()
+                            applyDraft(baseline)
+                            restoredDraft = false
+                        },
+                    ) {
+                        Text("Odrzuć", color = RepLensColors.TextMuted, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
             RepLensInput(
                 value = name,
                 onValueChange = { name = it },
@@ -591,6 +685,38 @@ fun TemplateEditorScreen(
         )
     }
 
+    if (confirmDiscardOpen) {
+        AlertDialog(
+            onDismissRequest = { confirmDiscardOpen = false },
+            containerColor = RepLensColors.Surface,
+            title = { Text("Odrzucić zmiany?", color = RepLensColors.Text, fontWeight = FontWeight.Bold) },
+            text = {
+                Text(
+                    "Plan ma niezapisane zmiany. Jeśli wyjdziesz, zostaną utracone.",
+                    color = RepLensColors.TextSecondary,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDiscardOpen = false
+                        scope.launch {
+                            userId?.let { draftStore.clear(it, templateId) }
+                            onBack()
+                        }
+                    },
+                ) {
+                    Text("Odrzuć i wyjdź", color = RepLensColors.Danger, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDiscardOpen = false }) {
+                    Text("Kontynuuj edycję", color = RepLensColors.TextMuted)
+                }
+            },
+        )
+    }
+
     if (confirmDeleteOpen && !templateId.isNullOrBlank()) {
         AlertDialog(
             onDismissRequest = { confirmDeleteOpen = false },
@@ -611,6 +737,7 @@ fun TemplateEditorScreen(
                             try {
                                 RepLensRepository.deleteTemplate(templateId)
                                 haptics?.success()
+                                userId?.let { draftStore.clear(it, templateId) }
                                 onBack()
                             } catch (e: Exception) {
                                 haptics?.warning()

@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.local.replens.ui.components.safeNavigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.local.replens.ui.components.safeStatusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -190,8 +190,8 @@ fun DietGoalsSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(RepLensColors.Bg)
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .safeStatusBarsPadding()
+                .safeNavigationBarsPadding()
                 .imePadding(),
         ) {
             Row(
@@ -205,6 +205,7 @@ fun DietGoalsSheet(
                     Text("Cele i Preferencje AI", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Text)
                     Text("Dzienne makro oraz wytyczne dla doradcy Gemini", fontSize = 12.sp, color = RepLensColors.TextDim)
                 }
+                Spacer(Modifier.width(12.dp))
                 RepLensIconButton(icon = Icons.Default.Close, contentDescription = "Zamknij", onClick = onClose)
             }
             HorizontalDivider(color = RepLensColors.LineSubtle)
@@ -223,7 +224,14 @@ fun DietGoalsSheet(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text("Dzienne cele makroskładników", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = RepLensColors.Text)
+                        Text(
+                            text = "Dzienne cele makroskładników",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = RepLensColors.Text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
@@ -237,7 +245,14 @@ fun DietGoalsSheet(
                         ) {
                             Icon(Icons.Default.Calculate, contentDescription = null, tint = RepLensColors.Accent, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Z makro: $computedKcal kcal", fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = RepLensColors.Accent)
+                            Text(
+                                text = "Z makro: $computedKcal kcal",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = RepLensColors.Accent,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                         }
                     }
 

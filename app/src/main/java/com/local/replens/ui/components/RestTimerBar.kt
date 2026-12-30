@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.local.replens.ui.components.safeNavigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -72,7 +72,7 @@ fun RestTimerBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(RepLensColors.Bg)
-                .navigationBarsPadding()
+                .safeNavigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         ) {
             Row(
@@ -130,7 +130,7 @@ fun RestTimerBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(RepLensColors.Bg)
-                .navigationBarsPadding(),
+                .safeNavigationBarsPadding(),
         ) {
             HorizontalDivider(color = RepLensColors.LineSubtle)
             Row(
@@ -210,7 +210,7 @@ fun RestTimerBar(
         modifier = Modifier
             .fillMaxWidth()
             .background(RepLensColors.SurfaceDeep)
-            .navigationBarsPadding(),
+            .safeNavigationBarsPadding(),
     ) {
         HorizontalDivider(color = RepLensColors.Line)
         Column(

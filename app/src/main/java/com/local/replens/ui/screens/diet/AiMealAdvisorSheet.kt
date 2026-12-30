@@ -14,10 +14,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.local.replens.ui.components.safeNavigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.local.replens.ui.components.safeStatusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -154,8 +154,8 @@ fun AiMealAdvisorSheet(
             modifier = Modifier
                 .fillMaxSize()
                 .background(RepLensColors.Bg)
-                .statusBarsPadding()
-                .navigationBarsPadding()
+                .safeStatusBarsPadding()
+                .safeNavigationBarsPadding()
                 .imePadding(),
         ) {
             Row(

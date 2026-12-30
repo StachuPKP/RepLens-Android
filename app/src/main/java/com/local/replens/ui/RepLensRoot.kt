@@ -40,6 +40,17 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.local.replens.R
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.mandatorySystemGestures
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import com.local.replens.ui.components.LocalActivityNavBarInsetPx
+import com.local.replens.ui.components.LocalActivityStatusBarInsetPx
 import com.local.replens.ui.components.ActiveBanner
 import com.local.replens.ui.components.LoadingScreen
 import com.local.replens.ui.screens.auth.AuthScreen
@@ -106,7 +117,23 @@ fun RepLensRoot() {
         workoutViewModel.bindCurrentUser(authState.userId)
     }
 
-    if (authState.loading || !workoutState.hydrated) {
+    // Hoisted above the auth/loading branches so the back stack (and every screen's saved
+    // state) survives transient session refreshes when the app returns from background.
+    val navController = rememberNavController()
+    val density = LocalDensity.current
+    val navBarInsetPx = maxOf(
+        WindowInsets.navigationBars.getBottom(density),
+        WindowInsets.systemBars.getBottom(density),
+        WindowInsets.mandatorySystemGestures.getBottom(density),
+        WindowInsets.tappableElement.getBottom(density),
+    )
+    val statusBarInsetPx = maxOf(
+        WindowInsets.statusBars.getTop(density),
+        WindowInsets.systemBars.getTop(density),
+        WindowInsets.displayCutout.getTop(density),
+    )
+
+    if (!workoutState.hydrated || (authState.loading && !authState.isSignedIn)) {
         LoadingScreen(stringResource(R.string.loading_app))
         return
     }
@@ -116,11 +143,14 @@ fun RepLensRoot() {
         return
     }
 
-    val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val showBottomBar = currentRoute in TAB_ROUTES
 
+    CompositionLocalProvider(
+        LocalActivityNavBarInsetPx provides navBarInsetPx,
+        LocalActivityStatusBarInsetPx provides statusBarInsetPx,
+    ) {
     Scaffold(
         containerColor = RepLensColors.Bg,
         bottomBar = {
@@ -330,5 +360,6 @@ fun RepLensRoot() {
                 )
             }
         }
+    }
     }
 }

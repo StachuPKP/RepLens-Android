@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
+import com.local.replens.ui.components.safeNavigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +44,7 @@ fun ExerciseEditorScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(RepLensColors.Bg)
-            .navigationBarsPadding()
+            .safeNavigationBarsPadding()
             .imePadding(),
     ) {
         ScreenHeader(
