@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="replens_bg">#FF09090B</color>
+    <color name="replens_surface">#FF18181B</color>
+    <color name="replens_surface2">#FF27272A</color>
+    <color name="replens_accent">#FFA3E635</color>
+    <color name="ic_launcher_background_color">#FF09090B</color>
+</resources>
